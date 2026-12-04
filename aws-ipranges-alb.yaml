@@ -139,7 +139,7 @@ Parameters:
     Description: https://docs.aws.amazon.com/lambda/latest/dg/lambda-python.html
     AllowedPattern: "python3\\.\\d{1,2}"
     ConstraintDescription: Enter a valid Python version
-    Default: python3.14
+    Default: python3.15
   cpuArchitecture:
     Type: String
     Description: https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html
@@ -154,8 +154,17 @@ Parameters:
     Default: ""
   securityPolicy:
     Type: String
-    Description: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html"
+    Description: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html
     AllowedValues:
+      - ELBSecurityPolicy-TLS13-1-3-CNSA2-INTEROP1-FIPS-PQ-2026-07
+      - ELBSecurityPolicy-TLS13-1-2-CNSA2-INTEROP2-FIPS-PQ-2026-07
+      - ELBSecurityPolicy-TLS13-1-3-RFC9151-FIPS-2023-07
+      - ELBSecurityPolicy-TLS13-1-2-RFC9151-FIPS-2023-07
+      - ELBSecurityPolicy-TLS13-1-2-Ext0-RFC9151-FIPS-2023-07
+      - ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP1-FIPS-2023-07
+      - ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP2-FIPS-2023-07
+      - ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP3-FIPS-2023-07
+      - ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP4-FIPS-2023-07
       - ELBSecurityPolicy-TLS13-1-3-2021-06
       - ELBSecurityPolicy-TLS13-1-3-PQ-2025-09
       - ELBSecurityPolicy-TLS13-1-2-2021-06
@@ -193,7 +202,7 @@ Parameters:
       - ELBSecurityPolicy-TLS13-1-1-FIPS-2023-04
       - ELBSecurityPolicy-TLS13-1-0-FIPS-2023-04
       - ELBSecurityPolicy-TLS13-1-0-FIPS-PQ-2025-09
-    Default: ELBSecurityPolicy-TLS13-1-2-2021-06
+    Default: ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09
   redirectHTTPtoHTTPS:
     Type: String
     AllowedValues:

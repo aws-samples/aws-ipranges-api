@@ -19,7 +19,7 @@ ALB API
 - `allowIPv6prefix`: Source IPv6 prefix allowed to access ALB separated by commas. Default is `::/0`
 
 Lambda
-- `pythonRuntime`: Python [runtime version](https://docs.aws.amazon.com/lambda/latest/dg/lambda-python.html). Default is `python3.14`
+- `pythonRuntime`: Python [runtime version](https://docs.aws.amazon.com/lambda/latest/dg/lambda-python.html). Default is `python3.15`
 - `cpuArchitecture`: [instruction set architecture](https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html), either `x86_64` or `arm64`. Default is `arm64`
 
 Load Balancer

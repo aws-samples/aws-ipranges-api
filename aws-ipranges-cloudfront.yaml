@@ -38,6 +38,12 @@ Metadata:
           - viewerProtocolPolicy
           - cachePolicy
           - responseHeaderPolicy
+      - Label:
+          default: "Custom Certificate (Optional)"
+        Parameters:
+          - certificateArn
+          - minimumProtocolVersion
+          - aliases
 
     ParameterLabels:
       awsServices:
@@ -56,6 +62,14 @@ Metadata:
         default: Managed cache policy ( https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-cache-policies.html )
       responseHeaderPolicy:
         default: Managed response headers policy ( https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-response-headers-policies.html )
+
+      certificateArn:
+        default: Custom SSL/TLS certificate in us-east-1 Region ARN ( https://us-east-1.console.aws.amazon.com/acm/certificates/list?region=us-east-1# )
+      minimumProtocolVersion:
+        default: Minimum viewer SSL/TLS protocol version ( https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-viewer-protocols-ciphers.html )
+      aliases:
+        default: Custom domain names (CNAMEs) separated by commas ( https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/CNAMEs.html )
+
 
 Mappings:
   cachePolicyMapping: # https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-cache-policies.html
@@ -157,8 +171,36 @@ Parameters:
       - SimpleCORS
     Default: SecurityHeadersPolicy
 
+  certificateArn:
+    Type: String
+    Description: aws acm list-certificates --region us-east-1
+  minimumProtocolVersion:
+    Type: String
+    AllowedValues:
+      - "TLSv1.3_2025"
+      - "TLSv1.2_2025"
+      - "TLSv1.2_2021"
+      - "TLSv1.2_2019"
+      - "TLSv1.2_2018"
+      - "TLSv1_2016"
+      - "TLSv1"
+      - "SSLv3"
+    Default: "TLSv1.3_2025"
+  aliases:
+    Type: String
+    Default: ""
+
+Rules:
+  aliasesRequireCertificate:
+    RuleCondition: !Not [!Equals [!Ref aliases, ""]]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref certificateArn, ""]]
+        AssertDescription: A custom certificate ARN is required when custom domain names (aliases) are specified
+
 Conditions:
   hasIPv6: !Equals [!Ref enableIPv6, "Yes"]
+  hasCertificate: !Not [!Equals [!Ref certificateArn, ""]]
+  hasAliases: !Not [!Equals [!Ref aliases, ""]]
 
 Resources:
   lambdaFunctionIamRole:
@@ -224,6 +266,7 @@ Resources:
 
   lambdaFunction:
     Type: AWS::Lambda::Function
+    DependsOn: lambdaFunctionLogGroup
     Properties:
       Description: !Sub "[${AWS::StackName}] - Returns AWS IP prefixes for CloudFront"
       FunctionName: !Sub
@@ -506,6 +549,20 @@ Resources:
       SourceArn: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${cloudFrontDistribution.Id}
       Principal: "cloudfront.amazonaws.com"
 
+  lambdaFunctionInvokePermission:
+    Type: "AWS::Lambda::Permission"
+    Properties:
+      FunctionName: !Sub
+        - "${AWS::StackName}-lambdaFunction-${UID}"
+        - UID:
+            !Select [
+              3,
+              !Split ["-", !Select [2, !Split ["/", !Ref AWS::StackId]]],
+            ]
+      Action: "lambda:InvokeFunction"
+      SourceArn: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${cloudFrontDistribution.Id}
+      Principal: "cloudfront.amazonaws.com"
+
   cloudFrontOriginAccessControl:
     Type: "AWS::CloudFront::OriginAccessControl"
     Properties:
@@ -573,6 +630,16 @@ Resources:
             - "HEAD"
             - "GET"
         HttpVersion: "http2and3"
+        ViewerCertificate: !If
+          - hasCertificate
+          - AcmCertificateArn: !Ref certificateArn
+            MinimumProtocolVersion: !Ref minimumProtocolVersion
+            SslSupportMethod: "sni-only"
+          - CloudFrontDefaultCertificate: true
+        Aliases: !If
+          - hasAliases
+          - !Split [",", !Ref aliases]
+          - !Ref AWS::NoValue
         Enabled: true
         IPV6Enabled: !If [hasIPv6, true, false]
         Comment: !Sub
@@ -587,6 +654,8 @@ Resources:
           Value: !Sub ${AWS::StackName}
         - Key: StackId
           Value: !Sub ${AWS::StackId}
+        - Key: GitHub
+          Value: https://github.com/aws-samples/aws-ipranges-api
 
 Outputs:
   cloudFrontURL:

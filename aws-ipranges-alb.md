@@ -32,8 +32,8 @@ Networking
 
 HTTPS listener (optional)
 
-- `certificateArn`: Certificate ARN for [HTTPS listener](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html). Leave blank not to create HTTPS listener
-- `securityPolicy`: [Security policy](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html) for HTTPS listener. Default is `ELBSecurityPolicy-TLS13-1-3-PQ-2025-09`
+- `certificateArn`: [ARN](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference-arns.html) of [ACM certificate](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/https-listener-certificates.html) for [HTTPS listener](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html). You can [request](https://docs.aws.amazon.com/acm/latest/userguide/acm-public-certificates.html) a public certificate from [AWS Certificate Manager](https://aws.amazon.com/certificate-manager/) at [no additional charge](https://aws.amazon.com/certificate-manager/pricing/). Leave blank not to create HTTPS listener.
+- `securityPolicy`: [Security policy](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html) for HTTPS listener. Default is `ELBSecurityPolicy-TLS13-1-3-PQ-2025-09` and supports [hybrid post-quantum](https://aws.amazon.com/about-aws/whats-new/2025/11/network-load-balancers-post-quantum-key-exchange-tls/) key exchange
 - `redirectHTTPtoHTTPS`: option to redirect HTTP requests to HTTPS. Default is `Yes`
 - `hstsHeaderValue`: [HSTS (HTTP Strict Transport Security)](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Strict_Transport_Security_Cheat_Sheet.html) response header value to send. Do not specify a value not to send HSTS header. Default is `max-age=31536000; includeSubDomains`
 

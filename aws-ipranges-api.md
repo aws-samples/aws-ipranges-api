@@ -1,6 +1,6 @@
 ## Amazon API Gateway (aws-ipranges-api)
 
-*This template use [HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api.html) which may not be available in your Region.*
+*This template use [HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api.html) which may not be available in your Region.*. If you need post-quantum key exchange, consider [ALB](aws-ipranges-alb.md) or [CloudFront](aws-ipranges-cloudfront.md). 
 
 ## Deployment via CloudFormation console
 Download [`aws-ipranges-api.yaml`](aws-ipranges-api.yaml) file and login to AWS [CloudFormation console](https://console.aws.amazon.com/cloudformation/home#/stacks/create/template). Choose **Create Stack**, **Upload a template file**, **Choose File**, select `aws-ipranges-api.yaml` and choose **Next**.
@@ -20,10 +20,8 @@ Lambda
 
 
 Custom domain name (optional)
-
-This section is optional
 - `customDomainName`: [custom domain name](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-custom-domain-names.html)
-- `certificateArn`: ARN of [ACM certificate](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-custom-domain-names.html#http-api-custom-domain-names-certificates)
+- `certificateArn`: [ARN](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference-arns.html) of [ACM certificate](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-custom-domain-names.html#http-api-custom-domain-names-certificates). You can [request](https://docs.aws.amazon.com/acm/latest/userguide/acm-public-certificates.html) a public certificate from [AWS Certificate Manager](https://aws.amazon.com/certificate-manager/) at [no additional charge](https://aws.amazon.com/certificate-manager/pricing/).
 - `disableDefaultEndPoint`: option to [disable default endpoint](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-disable-default-endpoint.html). This ensures that clients can only access API by using specified`customDomainName`
 
 Continue **Next** with [Configure stack options](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cfn-console-add-tags.html), [Review](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cfn-using-console-create-stack-review.html) settings, and click **Create Stack** to launch your stack. 
